@@ -1,0 +1,10 @@
+{
+  "name": "reserva-lab",
+  "version": "1.0.0",
+  "description": "Sistema de reservas de espacios y recursos",
+  "main": "api/index.js",
+  "scripts": {
+    "dev": "node scripts/local-server.js"
+  },
+  "dependencies": {}
+}

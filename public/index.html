@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReservaLab</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Sistema de reservas</p>
+      <h1>ReservaLab</h1>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-view="dashboard">Panel</button>
+      <button class="nav-btn" data-view="resources">Recursos</button>
+      <button class="nav-btn" data-view="reservations">Reservas</button>
+      <button class="nav-btn" data-view="history">Historial</button>
+    </nav>
+    <div class="session">
+      <span id="userBadge">Sin sesión</span>
+      <button id="logoutBtn" class="ghost hidden">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="authView" class="auth-layout">
+      <div class="intro">
+        <p class="eyebrow">CRUD full-stack</p>
+        <h2>Reserva salas, laboratorios y equipos con control de horarios.</h2>
+        <p>La plataforma valida cruces de reservas, separa permisos por rol y guarda la información en Supabase.</p>
+      </div>
+
+      <form id="authForm" class="panel">
+        <div class="tabs">
+          <button type="button" class="tab active" data-auth="login">Ingresar</button>
+          <button type="button" class="tab" data-auth="register">Registrarse</button>
+        </div>
+        <label>
+          Nombre
+          <input id="authName" name="name" autocomplete="name" placeholder="Tu nombre">
+        </label>
+        <label>
+          Correo
+          <input id="authEmail" name="email" type="email" required autocomplete="email" placeholder="correo@ejemplo.com">
+        </label>
+        <label>
+          Contraseña
+          <input id="authPassword" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+        </label>
+        <button type="submit" class="primary">Continuar</button>
+        <p id="authMessage" class="message"></p>
+      </form>
+    </section>
+
+    <section id="appView" class="hidden">
+      <section class="stats-grid">
+        <article class="stat"><span>Recursos</span><strong id="statResources">0</strong></article>
+        <article class="stat"><span>Reservas activas</span><strong id="statActive">0</strong></article>
+        <article class="stat"><span>Canceladas</span><strong id="statCancelled">0</strong></article>
+        <article class="stat"><span>Rol</span><strong id="statRole">Usuario</strong></article>
+      </section>
+
+      <section class="view active" data-panel="dashboard">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Disponibilidad</p>
+            <h2>Calendario de reservas</h2>
+          </div>
+          <input id="calendarDate" type="date">
+        </div>
+        <div id="calendar" class="calendar"></div>
+      </section>
+
+      <section class="view" data-panel="resources">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Administración</p>
+            <h2>Recursos</h2>
+          </div>
+          <input id="resourceSearch" placeholder="Buscar por nombre, tipo o ubicación">
+        </div>
+        <div class="work-grid">
+          <form id="resourceForm" class="panel">
+            <input type="hidden" id="resourceId">
+            <label>Nombre <input id="resourceName" required minlength="3" placeholder="Sala de estudio A"></label>
+            <label>Tipo
+              <select id="resourceType">
+                <option>Sala</option>
+                <option>Laboratorio</option>
+                <option>Equipo</option>
+                <option>Auditorio</option>
+              </select>
+            </label>
+            <label>Ubicación <input id="resourceLocation" required placeholder="Bloque 2, piso 1"></label>
+            <label>Capacidad <input id="resourceCapacity" type="number" min="1" value="1"></label>
+            <label>Estado
+              <select id="resourceStatus">
+                <option value="available">Disponible</option>
+                <option value="unavailable">No disponible</option>
+              </select>
+            </label>
+            <label>Descripción <textarea id="resourceDescription" rows="3" placeholder="Detalles del recurso"></textarea></label>
+            <button class="primary" type="submit">Guardar recurso</button>
+            <button class="ghost" type="button" id="clearResource">Limpiar</button>
+          </form>
+          <div id="resourcesList" class="cards"></div>
+        </div>
+      </section>
+
+      <section class="view" data-panel="reservations">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Solicitudes</p>
+            <h2>Reservas</h2>
+          </div>
+          <div class="filters">
+            <select id="filterResource"></select>
+            <input id="filterDate" type="date">
+            <select id="filterStatus">
+              <option value="">Todos los estados</option>
+              <option value="active">Activas</option>
+              <option value="cancelled">Canceladas</option>
+            </select>
+          </div>
+        </div>
+        <div class="work-grid">
+          <form id="reservationForm" class="panel">
+            <input type="hidden" id="reservationId">
+            <label>Recurso <select id="reservationResource" required></select></label>
+            <label>Fecha <input id="reservationDate" type="date" required></label>
+            <div class="two-cols">
+              <label>Inicio <input id="reservationStart" type="time" required></label>
+              <label>Fin <input id="reservationEnd" type="time" required></label>
+            </div>
+            <label>Motivo <textarea id="reservationReason" rows="3" placeholder="Clase, práctica, reunión..."></textarea></label>
+            <label id="statusWrap" class="hidden">Estado
+              <select id="reservationStatus">
+                <option value="active">Activa</option>
+                <option value="cancelled">Cancelada</option>
+              </select>
+            </label>
+            <button class="primary" type="submit">Guardar reserva</button>
+            <button class="ghost" type="button" id="clearReservation">Limpiar</button>
+          </form>
+          <div id="reservationsList" class="cards"></div>
+        </div>
+      </section>
+
+      <section class="view" data-panel="history">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Seguimiento</p>
+            <h2>Historial de reservas</h2>
+          </div>
+        </div>
+        <div id="historyList" class="table-wrap"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
